@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100">
+  <!-- Homey rendrer appikonet som en maske: fargen kommer fra brandColor,
+       og bare formen betyr noe. Derfor en enkelt bane med fill-rule evenodd -
+       kammeret er et ekte hull, og dysen og platen inni det er fyll igjen,
+       fordi evenodd snur tilbake paa tredje niva. -->
+  <path fill="#000000" fill-rule="evenodd" d="M16,12 h68 a6,6 0 0 1 6,6 v58 a6,6 0 0 1 -6,6 h-68 a6,6 0 0 1 -6,-6 v-58 a6,6 0 0 1 6,-6 Z M22,26 h56 v44 h-56 Z M44,32 h12 v11 l8,11 h-28 l8,-11 Z M28,58 h44 v6 h-44 Z"/>
+</svg>

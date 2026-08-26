@@ -1,0 +1,132 @@
+<!--
+  Egen paringsvisning. Homey injiserer homey.js selv - den skal ikke legges
+  inn her, og det finnes ingen onHomeyReady a vente pa.
+
+  Alt er pakket i en IIFE fordi paringsvisninger deler JavaScript-skop:
+  et toppnivas const med samme navn i to visninger dreper begge stille.
+
+  Visningen oppretter enheten selv med Homey.createDevice. list_devices-malen
+  lar seg ikke drive fra en egen visning, og vi trenger en egen visning for a
+  kunne tilby manuell adresse naar oppdagelsen ikke finner skriveren.
+-->
+<style>
+  .leter { text-align: center; padding: 28px 0; opacity: .7; font-size: 14px; }
+  .liste { margin: 0 0 16px; }
+  .treff {
+    display: flex; align-items: center; gap: 12px;
+    width: 100%; box-sizing: border-box;
+    padding: 12px; margin-bottom: 8px;
+    border: 1px solid rgba(128, 128, 128, .28); border-radius: 8px;
+    background: transparent; text-align: left; cursor: pointer;
+    font: inherit; color: inherit;
+  }
+  .treff:hover:not(:disabled) { border-color: #f47b20; }
+  .treff:disabled { opacity: .45; cursor: default; }
+  .treff .navn { font-weight: 600; }
+  .treff .under { font-size: 12px; opacity: .6; margin-top: 2px; }
+  .treff .pil { margin-left: auto; opacity: .4; }
+
+  .skille { display: flex; align-items: center; gap: 10px; margin: 20px 0 14px; opacity: .45; font-size: 12px; }
+  .skille::before, .skille::after { content: ''; flex: 1; height: 1px; background: currentColor; }
+
+  .felt { margin-bottom: 12px; }
+  .felt label { display: block; margin-bottom: 4px; font-size: 13px; opacity: .75; }
+  .felt input { width: 100%; box-sizing: border-box; padding: 8px; }
+  .feil { color: #d33; font-size: 13px; margin: 8px 0; min-height: 18px; }
+  .skjult { display: none; }
+</style>
+
+<div id="leter" class="leter" data-i18n="pair.searching">Looking for printers…</div>
+
+<div id="resultat" class="skjult">
+  <div id="liste" class="liste"></div>
+
+  <div class="skille"><span id="skilletekst" data-i18n="pair.or_manual">or enter the address</span></div>
+
+  <div class="felt">
+    <label data-i18n="pair.host">IP address</label>
+    <input id="host" type="text" placeholder="192.168.1.50" inputmode="decimal">
+  </div>
+
+  <div class="feil" id="feil"></div>
+  <button id="legg-til" class="homey-button-primary-full" data-i18n="pair.add">Add</button>
+</div>
+
+<script type="text/javascript">
+  (function () {
+    var leter = document.getElementById('leter');
+    var resultat = document.getElementById('resultat');
+    var liste = document.getElementById('liste');
+    var skilletekst = document.getElementById('skilletekst');
+    var feil = document.getElementById('feil');
+    var knapp = document.getElementById('legg-til');
+
+    function visFeil(err) {
+      feil.textContent = (err && err.message) ? err.message : String(err);
+    }
+
+    function opprett(host) {
+      feil.textContent = '';
+      knapp.disabled = true;
+      return Homey.emit('create', { host: host })
+        .then(function (enhet) { return Homey.createDevice(enhet); })
+        .then(function () { Homey.done(); })
+        .catch(function (err) {
+          visFeil(err);
+          knapp.disabled = false;
+        });
+    }
+
+    function tegnTreff(t) {
+      var b = document.createElement('button');
+      b.className = 'treff';
+      b.disabled = t.added || !t.reachable;
+
+      var tekst = document.createElement('div');
+      var navn = document.createElement('div');
+      navn.className = 'navn';
+      navn.textContent = t.name || 'Flashforge';
+      var under = document.createElement('div');
+      under.className = 'under';
+      under.textContent = t.added
+        ? t.address + ' · ' + Homey.__('pair.already_added')
+        : (t.reachable ? t.address + (t.firmware ? ' · ' + t.firmware : '') : t.address + ' · ' + Homey.__('pair.busy'));
+      tekst.appendChild(navn);
+      tekst.appendChild(under);
+
+      var pil = document.createElement('div');
+      pil.className = 'pil';
+      pil.textContent = '›';
+
+      b.appendChild(tekst);
+      b.appendChild(pil);
+      b.addEventListener('click', function () { opprett(t.address); });
+      return b;
+    }
+
+    knapp.addEventListener('click', function () {
+      var host = document.getElementById('host').value.trim();
+      if (!host) {
+        visFeil(new Error(Homey.__('pair.missing_host')));
+        return;
+      }
+      opprett(host);
+    });
+
+    Homey.emit('discover', {}).then(function (treff) {
+      leter.classList.add('skjult');
+      resultat.classList.remove('skjult');
+
+      if (!treff || treff.length === 0) {
+        skilletekst.textContent = Homey.__('pair.none_found');
+        return;
+      }
+      treff.forEach(function (t) { liste.appendChild(tegnTreff(t)); });
+    }).catch(function (err) {
+      leter.classList.add('skjult');
+      resultat.classList.remove('skjult');
+      skilletekst.textContent = Homey.__('pair.or_manual');
+      visFeil(err);
+    });
+  })();
+</script>

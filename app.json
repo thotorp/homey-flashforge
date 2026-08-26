@@ -1,0 +1,770 @@
+{
+  "id": "com.thomastorp.flashforge",
+  "version": "1.0.0",
+  "compatibility": ">=12.2.0",
+  "sdk": 3,
+  "platforms": [
+    "local"
+  ],
+  "name": {
+    "en": "Flashforge Adventurer",
+    "no": "Flashforge Adventurer"
+  },
+  "description": {
+    "en": "Follow a Flashforge Adventurer over your own network - status, temperatures, progress and the built-in camera.",
+    "no": "Følg en Flashforge Adventurer over ditt eget nett - status, temperaturer, framdrift og det innebygde kameraet."
+  },
+  "category": [
+    "tools"
+  ],
+  "tags": {
+    "en": [
+      "flashforge",
+      "adventurer",
+      "3d printer",
+      "printer",
+      "camera",
+      "3d printing"
+    ],
+    "no": [
+      "flashforge",
+      "adventurer",
+      "3d-skriver",
+      "skriver",
+      "kamera",
+      "3d-printing"
+    ]
+  },
+  "brandColor": "#F47B20",
+  "author": {
+    "name": "Thomas Torp"
+  },
+  "images": {
+    "small": "/assets/images/small.png",
+    "large": "/assets/images/large.png",
+    "xlarge": "/assets/images/xlarge.png"
+  },
+  "support": "https://github.com/torp93/homey-flashforge/issues",
+  "source": "https://github.com/torp93/homey-flashforge",
+  "contributing": {
+    "donate": {
+      "paypal": {
+        "username": "torpthomas"
+      },
+      "githubSponsors": {
+        "username": "torp93"
+      }
+    }
+  },
+  "capabilities": {
+    "printer_state": {
+      "type": "string",
+      "title": {
+        "en": "Status",
+        "no": "Status"
+      },
+      "getable": true,
+      "setable": false,
+      "insights": false,
+      "uiComponent": "sensor",
+      "icon": "/assets/capability-icons/printer_state.svg"
+    },
+    "print_job": {
+      "type": "string",
+      "title": {
+        "en": "Job",
+        "no": "Jobb"
+      },
+      "getable": true,
+      "setable": false,
+      "insights": false,
+      "uiComponent": "sensor",
+      "icon": "/assets/capability-icons/print_job.svg"
+    },
+    "print_progress": {
+      "type": "number",
+      "title": {
+        "en": "Progress",
+        "no": "Framdrift"
+      },
+      "getable": true,
+      "setable": false,
+      "units": {
+        "en": "%"
+      },
+      "min": 0,
+      "max": 100,
+      "insights": true,
+      "uiComponent": "sensor",
+      "icon": "/assets/capability-icons/print_progress.svg"
+    },
+    "print_layer": {
+      "type": "string",
+      "title": {
+        "en": "Layer",
+        "no": "Lag"
+      },
+      "getable": true,
+      "setable": false,
+      "insights": false,
+      "uiComponent": "sensor",
+      "icon": "/assets/capability-icons/print_layer.svg"
+    },
+    "print_remaining": {
+      "type": "number",
+      "title": {
+        "en": "Time left",
+        "no": "Tid igjen"
+      },
+      "getable": true,
+      "setable": false,
+      "units": {
+        "en": "min"
+      },
+      "min": 0,
+      "insights": true,
+      "uiComponent": "sensor",
+      "icon": "/assets/capability-icons/print_remaining.svg"
+    },
+    "chamber_light": {
+      "type": "boolean",
+      "title": {
+        "en": "Light",
+        "no": "Lys"
+      },
+      "getable": true,
+      "setable": true,
+      "insights": false,
+      "uiComponent": "toggle",
+      "icon": "/assets/capability-icons/chamber_light.svg"
+    }
+  },
+  "drivers": [
+    {
+      "id": "adventurer",
+      "name": {
+        "en": "Flashforge Adventurer",
+        "no": "Flashforge Adventurer"
+      },
+      "class": "other",
+      "capabilities": [
+        "printer_state",
+        "print_progress",
+        "print_layer",
+        "print_remaining",
+        "print_job",
+        "measure_temperature.nozzle",
+        "measure_temperature.bed",
+        "target_temperature.nozzle",
+        "target_temperature.bed",
+        "chamber_light"
+      ],
+      "capabilitiesOptions": {
+        "measure_temperature.nozzle": {
+          "title": {
+            "en": "Nozzle",
+            "no": "Dyse"
+          },
+          "insights": true,
+          "decimals": 0
+        },
+        "measure_temperature.bed": {
+          "title": {
+            "en": "Build plate",
+            "no": "Byggeplate"
+          },
+          "insights": true,
+          "decimals": 0
+        },
+        "target_temperature.nozzle": {
+          "title": {
+            "en": "Nozzle target",
+            "no": "Ønsket dysetemperatur"
+          },
+          "insights": false,
+          "decimals": 0,
+          "min": 0,
+          "max": 265,
+          "step": 5
+        },
+        "target_temperature.bed": {
+          "title": {
+            "en": "Plate target",
+            "no": "Ønsket platetemperatur"
+          },
+          "insights": false,
+          "decimals": 0,
+          "min": 0,
+          "max": 110,
+          "step": 5
+        }
+      },
+      "platforms": [
+        "local"
+      ],
+      "connectivity": [
+        "lan"
+      ],
+      "images": {
+        "small": "/drivers/adventurer/assets/images/small.png",
+        "large": "/drivers/adventurer/assets/images/large.png",
+        "xlarge": "/drivers/adventurer/assets/images/xlarge.png"
+      },
+      "pair": [
+        {
+          "id": "start"
+        }
+      ],
+      "settings": [
+        {
+          "type": "group",
+          "label": {
+            "en": "Connection",
+            "no": "Tilkobling"
+          },
+          "children": [
+            {
+              "id": "host",
+              "type": "text",
+              "label": {
+                "en": "IP address",
+                "no": "IP-adresse"
+              },
+              "value": "",
+              "hint": {
+                "en": "The printer's address on your network. Give it a fixed address in your router so it does not move.",
+                "no": "Skriverens adresse på nettet ditt. Gi den en fast adresse i ruteren så den ikke flytter seg."
+              }
+            },
+            {
+              "id": "port",
+              "type": "number",
+              "label": {
+                "en": "Control port",
+                "no": "Styreport"
+              },
+              "value": 8899,
+              "min": 1,
+              "max": 65535
+            }
+          ]
+        },
+        {
+          "type": "group",
+          "label": {
+            "en": "Camera",
+            "no": "Kamera"
+          },
+          "children": [
+            {
+              "id": "camera_enabled",
+              "type": "checkbox",
+              "label": {
+                "en": "Show the camera",
+                "no": "Vis kameraet"
+              },
+              "value": true,
+              "hint": {
+                "en": "The camera serves one viewer at a time. Homey only fetches an image when someone is actually looking, so the Flashforge app keeps working - but two viewers at once will still lock each other out. Turning this off stops Homey touching the camera; the image tile itself disappears the next time the app restarts.",
+                "no": "Kameraet betjener én seer om gangen. Homey henter bare bilde når noen faktisk ser på, så Flashforge-appen fortsetter å virke - men to seere samtidig vil fortsatt stenge hverandre ute. Slår du dette av, rører ikke Homey kameraet lenger; selve bildefeltet forsvinner først neste gang appen starter."
+              }
+            },
+            {
+              "id": "camera_port",
+              "type": "number",
+              "label": {
+                "en": "Camera port",
+                "no": "Kameraport"
+              },
+              "value": 8080,
+              "min": 1,
+              "max": 65535
+            }
+          ]
+        },
+        {
+          "type": "group",
+          "label": {
+            "en": "Polling",
+            "no": "Avlesning"
+          },
+          "children": [
+            {
+              "id": "poll_printing",
+              "type": "number",
+              "label": {
+                "en": "While printing",
+                "no": "Under utskrift"
+              },
+              "value": 10,
+              "min": 3,
+              "max": 300,
+              "units": {
+                "en": "s"
+              }
+            },
+            {
+              "id": "poll_idle",
+              "type": "number",
+              "label": {
+                "en": "While idle",
+                "no": "I hvile"
+              },
+              "value": 60,
+              "min": 5,
+              "max": 3600,
+              "units": {
+                "en": "s"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "flow": {
+    "triggers": [
+      {
+        "id": "print_started",
+        "title": {
+          "en": "A print starts",
+          "no": "En utskrift starter"
+        },
+        "tokens": [
+          {
+            "name": "job",
+            "type": "string",
+            "title": {
+              "en": "Job",
+              "no": "Jobb"
+            },
+            "example": {
+              "en": "bracket.gx"
+            }
+          }
+        ],
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=adventurer"
+          }
+        ]
+      },
+      {
+        "id": "print_finished",
+        "title": {
+          "en": "A print finishes",
+          "no": "En utskrift blir ferdig"
+        },
+        "tokens": [
+          {
+            "name": "job",
+            "type": "string",
+            "title": {
+              "en": "Job",
+              "no": "Jobb"
+            },
+            "example": {
+              "en": "bracket.gx"
+            }
+          },
+          {
+            "name": "snapshot",
+            "type": "image",
+            "title": {
+              "en": "Camera image",
+              "no": "Kamerabilde"
+            }
+          }
+        ],
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=adventurer"
+          }
+        ]
+      },
+      {
+        "id": "print_paused",
+        "title": {
+          "en": "A print is paused",
+          "no": "En utskrift settes på pause"
+        },
+        "tokens": [
+          {
+            "name": "job",
+            "type": "string",
+            "title": {
+              "en": "Job",
+              "no": "Jobb"
+            },
+            "example": {
+              "en": "bracket.gx"
+            }
+          }
+        ],
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=adventurer"
+          }
+        ]
+      },
+      {
+        "id": "progress_passed",
+        "title": {
+          "en": "Progress passes !{{|}}",
+          "no": "Framdriften passerer !{{|}}"
+        },
+        "titleFormatted": {
+          "en": "Progress passes !{{|}} [[percent]]%",
+          "no": "Framdriften passerer !{{|}} [[percent]] %"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=adventurer"
+          },
+          {
+            "type": "number",
+            "name": "percent",
+            "min": 1,
+            "max": 99,
+            "step": 1,
+            "placeholder": {
+              "en": "50",
+              "no": "50"
+            }
+          }
+        ]
+      },
+      {
+        "id": "state_changed",
+        "title": {
+          "en": "The status changes",
+          "no": "Statusen endrer seg"
+        },
+        "tokens": [
+          {
+            "name": "state",
+            "type": "string",
+            "title": {
+              "en": "Status",
+              "no": "Status"
+            },
+            "example": {
+              "en": "printing"
+            }
+          }
+        ],
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=adventurer"
+          }
+        ]
+      },
+      {
+        "id": "printer_unreachable",
+        "title": {
+          "en": "The printer stops responding",
+          "no": "Skriveren slutter å svare"
+        },
+        "hint": {
+          "en": "Fires once when the printer has missed several readings in a row, not on a single hiccup.",
+          "no": "Utløses én gang når skriveren har bommet på flere avlesninger på rad, ikke ved et enkelt hikk."
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=adventurer"
+          }
+        ]
+      }
+    ],
+    "conditions": [
+      {
+        "id": "is_printing",
+        "title": {
+          "en": "The printer !{{is|is not}} printing",
+          "no": "Skriveren !{{skriver|skriver ikke}}"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=adventurer"
+          }
+        ]
+      },
+      {
+        "id": "state_is",
+        "title": {
+          "en": "The status !{{is|is not}}",
+          "no": "Statusen !{{er|er ikke}}"
+        },
+        "titleFormatted": {
+          "en": "The status !{{is|is not}} [[state]]",
+          "no": "Statusen !{{er|er ikke}} [[state]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=adventurer"
+          },
+          {
+            "type": "dropdown",
+            "name": "state",
+            "values": [
+              {
+                "id": "ready",
+                "title": {
+                  "en": "Ready",
+                  "no": "Klar"
+                }
+              },
+              {
+                "id": "printing",
+                "title": {
+                  "en": "Printing",
+                  "no": "Skriver"
+                }
+              },
+              {
+                "id": "paused",
+                "title": {
+                  "en": "Paused",
+                  "no": "På pause"
+                }
+              },
+              {
+                "id": "completed",
+                "title": {
+                  "en": "Finished",
+                  "no": "Ferdig"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "progress_above",
+        "title": {
+          "en": "Progress !{{is|is not}} above",
+          "no": "Framdriften !{{er|er ikke}} over"
+        },
+        "titleFormatted": {
+          "en": "Progress !{{is|is not}} above [[percent]]%",
+          "no": "Framdriften !{{er|er ikke}} over [[percent]] %"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=adventurer"
+          },
+          {
+            "type": "number",
+            "name": "percent",
+            "min": 0,
+            "max": 100,
+            "step": 1,
+            "placeholder": {
+              "en": "50"
+            }
+          }
+        ]
+      }
+    ],
+    "actions": [
+      {
+        "id": "pause_print",
+        "title": {
+          "en": "Pause the print",
+          "no": "Sett utskriften på pause"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=adventurer"
+          }
+        ]
+      },
+      {
+        "id": "resume_print",
+        "title": {
+          "en": "Resume the print",
+          "no": "Fortsett utskriften"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=adventurer"
+          }
+        ]
+      },
+      {
+        "id": "cancel_print",
+        "title": {
+          "en": "Stop the print",
+          "no": "Stopp utskriften"
+        },
+        "hint": {
+          "en": "Abandons the job. The print cannot be resumed afterwards.",
+          "no": "Forlater jobben. Utskriften kan ikke gjenopptas etterpå."
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=adventurer"
+          }
+        ]
+      },
+      {
+        "id": "set_light",
+        "title": {
+          "en": "Turn the light",
+          "no": "Sett lyset"
+        },
+        "titleFormatted": {
+          "en": "Turn the light [[state]]",
+          "no": "Sett lyset [[state]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=adventurer"
+          },
+          {
+            "type": "dropdown",
+            "name": "state",
+            "values": [
+              {
+                "id": "on",
+                "title": {
+                  "en": "on",
+                  "no": "på"
+                }
+              },
+              {
+                "id": "off",
+                "title": {
+                  "en": "off",
+                  "no": "av"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "preheat",
+        "title": {
+          "en": "Preheat",
+          "no": "Forvarm"
+        },
+        "titleFormatted": {
+          "en": "Preheat the nozzle to [[nozzle]]°C and the plate to [[bed]]°C",
+          "no": "Forvarm dysen til [[nozzle]] °C og platen til [[bed]] °C"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=adventurer"
+          },
+          {
+            "type": "number",
+            "name": "nozzle",
+            "min": 0,
+            "max": 265,
+            "step": 5,
+            "placeholder": {
+              "en": "220"
+            }
+          },
+          {
+            "type": "number",
+            "name": "bed",
+            "min": 0,
+            "max": 110,
+            "step": 5,
+            "placeholder": {
+              "en": "50"
+            }
+          }
+        ]
+      },
+      {
+        "id": "start_file",
+        "title": {
+          "en": "Start a file from the printer",
+          "no": "Start en fil fra skriveren"
+        },
+        "titleFormatted": {
+          "en": "Start [[file]] from the printer",
+          "no": "Start [[file]] fra skriveren"
+        },
+        "hint": {
+          "en": "Prints a file that is already stored on the printer. The printer must be ready and the build plate empty.",
+          "no": "Skriver ut en fil som allerede ligger lagret på skriveren. Skriveren må være klar og byggeplaten tom."
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=adventurer"
+          },
+          {
+            "type": "autocomplete",
+            "name": "file",
+            "placeholder": {
+              "en": "Which file?",
+              "no": "Hvilken fil?"
+            }
+          }
+        ]
+      },
+      {
+        "id": "take_snapshot",
+        "title": {
+          "en": "Take a camera image",
+          "no": "Ta et kamerabilde"
+        },
+        "hint": {
+          "en": "Grabs a fresh frame and hands it back as an image tag you can attach to a notification.",
+          "no": "Henter et ferskt bilde og gir det tilbake som en bildebrikke du kan legge ved et varsel."
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=adventurer"
+          }
+        ],
+        "tokens": [
+          {
+            "name": "snapshot",
+            "type": "image",
+            "title": {
+              "en": "Camera image",
+              "no": "Kamerabilde"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100">
+  <!-- Driverikonet ma vaere et annet motiv enn appikonet, ellers ser enheten
+       ut som appen sin egen snarvei. Her ekstruderen sett forfra: filament
+       inn i varmeblokka, en tydelig konisk dyse, og en draape under.
+       Eksplisitt fill pa hver bane: en ugyldig eller manglende fill gir
+       blankt ikon i iPhone-appen selv om nettleseren rendrer det fint. -->
+  <path fill="#000000" fill-rule="evenodd" d="M44,6 h12 v20 h-12 Z"/>
+  <path fill="#000000" fill-rule="evenodd" d="M20,26 h60 a4,4 0 0 1 4,4 v22 a4,4 0 0 1 -4,4 h-60 a4,4 0 0 1 -4,-4 v-22 a4,4 0 0 1 4,-4 Z"/>
+  <path fill="#000000" fill-rule="evenodd" d="M34,56 h32 l-11,18 h-10 Z"/>
+  <path fill="#000000" fill-rule="evenodd" d="M50,80 a7,8 0 1 1 -0.1,0 Z"/>
+</svg>

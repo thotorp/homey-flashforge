@@ -1,0 +1,13 @@
+{
+  "name": "com.thomastorp.flashforge",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Follow a Flashforge Adventurer on Homey Pro over the local network",
+  "main": "app.js",
+  "scripts": {
+    "test": "node --test test/parse.test.js test/eta.test.js test/client.test.js"
+  },
+  "author": "Thomas Torp",
+  "license": "MIT",
+  "dependencies": {}
+}

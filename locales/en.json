@@ -1,0 +1,31 @@
+{
+  "pair": {
+    "searching": "Looking for printers…",
+    "or_manual": "or enter the address",
+    "none_found": "No printer answered. Enter the address instead.",
+    "host": "IP address",
+    "add": "Add",
+    "already_added": "already added",
+    "busy": "did not answer - it may be busy in another app",
+    "missing_host": "Enter the printer's IP address.",
+    "no_answer": "Nothing answered at {{host}}. Check the address, and that the printer is on the same network as Homey.",
+    "not_flashforge": "Something answered, but it did not identify itself as a Flashforge printer."
+  },
+  "state": {
+    "ready": "Ready",
+    "printing": "Printing",
+    "paused": "Paused",
+    "completed": "Finished",
+    "unknown": "Unknown"
+  },
+  "camera": {
+    "title": "Camera"
+  },
+  "error": {
+    "unreachable": "The printer is not answering. It may be switched off, or busy with another app.",
+    "not_printing": "There is no print running.",
+    "not_paused": "The print is not paused.",
+    "already_printing": "The printer is already busy with a print.",
+    "camera_off": "The camera is turned off in the device settings."
+  }
+}

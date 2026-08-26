@@ -1,0 +1,6 @@
+{
+  "1.0.0": {
+    "en": "First release. Finds the printer on the network by itself and follows it live - status, nozzle and plate temperatures, progress, layer count and an estimated time left that the printer itself does not report. The built-in camera shows up as a camera image on the device, and can be attached to a notification through a Flow. Flow cards fire when a print starts, pauses, passes a chosen percentage, or finishes, and the print can be paused, resumed, stopped or preheated from a Flow. Files already stored on the printer can be started by name. Readings run without taking control of the printer, so FlashPrint and the Flashforge app keep working alongside Homey.",
+    "no": "Første utgave. Finner skriveren på nettet selv og følger den fortløpende - status, temperatur på dyse og plate, framdrift, lagtall og et anslag på gjenstående tid som skriveren selv ikke oppgir. Det innebygde kameraet dukker opp som kamerabilde på enheten, og kan legges ved et varsel gjennom en Flow. Flowkort utløses når en utskrift starter, settes på pause, passerer en valgt prosent eller blir ferdig, og utskriften kan pauses, fortsettes, stoppes eller forvarmes fra en Flow. Filer som allerede ligger på skriveren kan startes ved navn. Avlesningene tar aldri kontroll over skriveren, så FlashPrint og Flashforge-appen fortsetter å virke ved siden av Homey."
+  }
+}

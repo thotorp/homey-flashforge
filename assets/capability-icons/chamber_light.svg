@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100">
+  <!-- Pare: kammerlyset. Banene overlapper med hensikt og ligger derfor hver
+       for seg - samlet i en bane med evenodd ville overlappet blitt et hull.
+       Eksplisitt fill pa hver bane: en ugyldig eller manglende fill gir
+       blankt ikon i iPhone-appen selv om nettleseren rendrer det fint. -->
+  <path fill="#000000" fill-rule="evenodd" d="M50,8 a26,26 0 1 1 -0.1,0 Z"/>
+  <path fill="#000000" fill-rule="evenodd" d="M38,50 h24 v20 h-24 Z"/>
+  <path fill="#000000" fill-rule="evenodd" d="M38,74 h24 v8 h-24 Z"/>
+  <path fill="#000000" fill-rule="evenodd" d="M44,86 h12 v7 h-12 Z"/>
+</svg>

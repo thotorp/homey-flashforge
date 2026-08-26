@@ -1,0 +1,31 @@
+{
+  "pair": {
+    "searching": "Leter etter skrivere…",
+    "or_manual": "eller skriv inn adressen",
+    "none_found": "Ingen skriver svarte. Skriv inn adressen i stedet.",
+    "host": "IP-adresse",
+    "add": "Legg til",
+    "already_added": "allerede lagt til",
+    "busy": "svarte ikke - den kan være opptatt i en annen app",
+    "missing_host": "Skriv inn skriverens IP-adresse.",
+    "no_answer": "Ingenting svarte på {{host}}. Sjekk adressen, og at skriveren er på samme nett som Homey.",
+    "not_flashforge": "Noe svarte, men det oppga seg ikke som en Flashforge-skriver."
+  },
+  "state": {
+    "ready": "Klar",
+    "printing": "Skriver",
+    "paused": "På pause",
+    "completed": "Ferdig",
+    "unknown": "Ukjent"
+  },
+  "camera": {
+    "title": "Kamera"
+  },
+  "error": {
+    "unreachable": "Skriveren svarer ikke. Den kan være slått av, eller opptatt med en annen app.",
+    "not_printing": "Det går ingen utskrift nå.",
+    "not_paused": "Utskriften står ikke på pause.",
+    "already_printing": "Skriveren er allerede opptatt med en utskrift.",
+    "camera_off": "Kameraet er slått av i enhetsinnstillingene."
+  }
+}

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100">
+  <!-- Urskive: gjenstaende tid. Eksplisitt fill pa hver bane: en ugyldig
+       eller manglende fill gir blankt ikon i iPhone-appen selv om
+       nettleseren rendrer det fint. -->
+  <path fill="#000000" fill-rule="evenodd" d="M50,6 a44,44 0 1 0 0.1,0 Z M50,18 a32,32 0 1 1 -0.1,0 Z"/>
+  <path fill="#000000" fill-rule="evenodd" d="M45,26 h10 v26 h22 v10 h-32 Z"/>
+</svg>

@@ -1,0 +1,5 @@
+# Holdes utenfor pakka som lastes opp til Homey.
+test/
+assets/source/
+make-icons.js
+README.md

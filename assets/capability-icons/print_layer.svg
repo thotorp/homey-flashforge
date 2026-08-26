@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100">
+  <!-- Stablede lag: lagtall. Eksplisitt fill pa hver bane: en ugyldig eller
+       manglende fill gir blankt ikon i iPhone-appen selv om nettleseren
+       rendrer det fint. -->
+  <path fill="#000000" fill-rule="evenodd" d="M50,8 L92,28 L50,48 L8,28 Z"/>
+  <path fill="#000000" fill-rule="evenodd" d="M17,40 L50,56 L83,40 L92,44 L50,64 L8,44 Z"/>
+  <path fill="#000000" fill-rule="evenodd" d="M17,56 L50,72 L83,56 L92,60 L50,80 L8,60 Z"/>
+</svg>
