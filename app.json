@@ -44,15 +44,15 @@
     "large": "/assets/images/large.png",
     "xlarge": "/assets/images/xlarge.png"
   },
-  "support": "https://github.com/torp93/homey-flashforge/issues",
-  "source": "https://github.com/torp93/homey-flashforge",
+  "support": "https://github.com/thotorp/homey-flashforge/issues",
+  "source": "https://github.com/thotorp/homey-flashforge",
   "contributing": {
     "donate": {
       "paypal": {
         "username": "torpthomas"
       },
       "githubSponsors": {
-        "username": "torp93"
+        "username": "thotorp"
       }
     }
   },
