@@ -8,13 +8,13 @@
 //   App:     250x175, 500x350, 1000x700
 //   Driver:   75x75,  500x500, 1000x1000
 //
-// Kjor: node make-icons.js
+// Kjor: node tools/make-icons.js
 
 const fs = require('node:fs');
 const path = require('node:path');
 const zlib = require('node:zlib');
 
-const KILDE = path.join(__dirname, 'assets/source/adventurer4.png');
+const KILDE = path.join(__dirname, '..', 'assets/source/adventurer4.png');
 const AKSENT = [0xf4, 0x7b, 0x20];   // brandColor #F47B20
 const TOPP = [0x33, 0x38, 0x3d];
 const BUNN = [0x14, 0x17, 0x1a];
@@ -195,7 +195,7 @@ const jobber = [
 ];
 
 for (const [rel, w, h, opt] of jobber) {
-  const ut = path.join(__dirname, rel);
+  const ut = path.join(__dirname, '..', rel);
   fs.mkdirSync(path.dirname(ut), { recursive: true });
   fs.writeFileSync(ut, encodePng(w, h, komponer(w, h, kilde, opt)));
   console.log(`${rel}  ${w}x${h}`);
