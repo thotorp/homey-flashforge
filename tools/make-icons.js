@@ -1,14 +1,14 @@
 'use strict';
 
-// Bygger appens og driverens bilder uten eksterne avhengigheter. Motivet er
-// skriveren slik den er tegnet i FlashPrint, lagt paa en mork bakgrunn med en
-// oransje lysstripe under - nok kontrast til at den morke maskina leser seg
-// mot bakgrunnen i bade lys og mork Homey-app.
+// Builds the app and driver images without external dependencies. The motif is
+// the printer as drawn in FlashPrint, placed on a dark background with an orange
+// light strip underneath: enough contrast for the dark machine to stand out from
+// the background in both the light and dark Homey app.
 //
 //   App:     250x175, 500x350, 1000x700
 //   Driver:   75x75,  500x500, 1000x1000
 //
-// Kjor: node tools/make-icons.js
+// Run: node tools/make-icons.js
 
 const fs = require('node:fs');
 const path = require('node:path');
@@ -19,7 +19,7 @@ const AKSENT = [0xf4, 0x7b, 0x20];   // brandColor #F47B20
 const TOPP = [0x33, 0x38, 0x3d];
 const BUNN = [0x14, 0x17, 0x1a];
 
-// ------------------------------------------------------------------ PNG ut
+// ------------------------------------------------------------------ PNG out
 function crc32(buf) {
   let c = ~0;
   for (let i = 0; i < buf.length; i++) {
@@ -51,15 +51,15 @@ function encodePng(w, h, rgb) {
   ]);
 }
 
-// ------------------------------------------------------------------ PNG inn
-/** Leser en 8-bits RGBA-PNG uten interlacing - som den FlashPrint bruker. */
+// ------------------------------------------------------------------ PNG in
+/** Reads an 8-bit RGBA PNG without interlacing, like the one FlashPrint uses. */
 function decodePng(buf) {
   const w = buf.readUInt32BE(16);
   const h = buf.readUInt32BE(20);
   const dybde = buf[24];
   const type = buf[25];
-  if (dybde !== 8 || type !== 6) throw new Error(`Stotter bare 8-bits RGBA, fikk dybde ${dybde} type ${type}`);
-  if (buf[28] !== 0) throw new Error('Interlaced PNG stottes ikke');
+  if (dybde !== 8 || type !== 6) throw new Error(`Only 8-bit RGBA is supported, got depth ${dybde} type ${type}`);
+  if (buf[28] !== 0) throw new Error('Interlaced PNG is not supported');
 
   const biter = [];
   let o = 8;
@@ -97,7 +97,7 @@ function decodePng(buf) {
           v += (pa <= pb && pa <= pc) ? a : (pb <= pc ? b : c);
           break;
         }
-        default: throw new Error(`Ukjent filter ${filter}`);
+        default: throw new Error(`Unknown filter ${filter}`);
       }
       rad[x] = v & 0xff;
     }
@@ -105,8 +105,8 @@ function decodePng(buf) {
   return { width: w, height: h, data: ut };
 }
 
-// ---------------------------------------------------------------- tegning
-/** Bilinear oppslag i kildebildet, med alfa. */
+// ---------------------------------------------------------------- drawing
+/** Bilinear lookup in the source image, with alpha. */
 function sample(img, u, v) {
   const x = Math.max(0, Math.min(img.width - 1.001, u));
   const y = Math.max(0, Math.min(img.height - 1.001, v));
@@ -126,8 +126,8 @@ function sample(img, u, v) {
 function komponer(w, h, kilde, { dekning, senterY }) {
   const buf = Buffer.alloc(w * h * 3);
 
-  // Skriveren skaleres til a dekke en gitt andel av den korteste kanten, og
-  // sentreres litt over midten slik at lysstripa under far plass.
+  // The printer is scaled to cover a given share of the shortest edge, and
+  // centred slightly above the middle so that the light strip below fits.
   const maalBredde = w * dekning;
   const maalHoyde = h * dekning * (h > w ? 0.75 : 1);
   const skala = Math.min(maalBredde / kilde.width, maalHoyde / kilde.height);
@@ -136,7 +136,7 @@ function komponer(w, h, kilde, { dekning, senterY }) {
   const bx = (w - bw) / 2;
   const by = h * senterY - bh / 2;
 
-  // Lysstripa: en myk oransje glod like under maskina.
+  // The light strip: a soft orange glow just below the machine.
   const stripeY = by + bh + h * 0.035;
   const stripeBredde = bw * 0.62;
 
@@ -147,7 +147,7 @@ function komponer(w, h, kilde, { dekning, senterY }) {
       let g = TOPP[1] + (BUNN[1] - TOPP[1]) * t;
       let b = TOPP[2] + (BUNN[2] - TOPP[2]) * t;
 
-      // Glod
+      // Glow
       const dx = (x - w / 2) / (stripeBredde / 2);
       const dy = (y - stripeY) / (h * 0.045);
       const glod = Math.exp(-(dx * dx * 1.6 + dy * dy * 3.0));
@@ -155,7 +155,7 @@ function komponer(w, h, kilde, { dekning, senterY }) {
       g += (AKSENT[1] - g) * glod * 0.85;
       b += (AKSENT[2] - b) * glod * 0.85;
 
-      // Skriveren, med 2x2 supersampling slik at kantene ikke trapper.
+      // The printer, with 2x2 supersampling so the edges do not stair-step.
       let sr = 0; let sg = 0; let sb = 0; let sa = 0;
       for (const oy of [0.25, 0.75]) {
         for (const ox of [0.25, 0.75]) {
@@ -182,7 +182,7 @@ function komponer(w, h, kilde, { dekning, senterY }) {
   return buf;
 }
 
-// ---------------------------------------------------------------- kjoring
+// ---------------------------------------------------------------- run
 const kilde = decodePng(fs.readFileSync(KILDE));
 
 const jobber = [

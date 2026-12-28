@@ -1,13 +1,13 @@
 <!--
-  Egen paringsvisning. Homey injiserer homey.js selv - den skal ikke legges
-  inn her, og det finnes ingen onHomeyReady a vente pa.
+  Custom pairing view. Homey injects homey.js itself: it must not be included
+  here, and there is no onHomeyReady to wait for.
 
-  Alt er pakket i en IIFE fordi paringsvisninger deler JavaScript-skop:
-  et toppnivas const med samme navn i to visninger dreper begge stille.
+  Everything is wrapped in an IIFE because pairing views share JavaScript scope:
+  a top-level const with the same name in two views kills both silently.
 
-  Visningen oppretter enheten selv med Homey.createDevice. list_devices-malen
-  lar seg ikke drive fra en egen visning, og vi trenger en egen visning for a
-  kunne tilby manuell adresse naar oppdagelsen ikke finner skriveren.
+  The view creates the device itself with Homey.createDevice. The list_devices
+  template cannot be driven from a custom view, and we need a custom view to be
+  able to offer a manual address when discovery does not find the printer.
 -->
 <style>
   .leter { text-align: center; padding: 28px 0; opacity: .7; font-size: 14px; }

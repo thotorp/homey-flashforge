@@ -5,16 +5,16 @@ const { FlashforgeClient } = require('../../lib/flashforge-client');
 const { grabFrame } = require('../../lib/mjpeg');
 const { EtaEstimator } = require('../../lib/eta');
 
-// Hvor mange avlesninger paa rad som ma feile for enheten meldes utilgjengelig.
-// Skriveren nekter av og til en tilkobling mens den snakker med FlashPrint,
-// og enkelthikk skal ikke fargelegge enheten rod.
+// How many readings in a row must fail before the device is reported unavailable.
+// The printer occasionally refuses a connection while it is talking to FlashPrint,
+// and a single hiccup should not paint the device red.
 const FEIL_FOR_UTE = 3;
 
 class AdventurerDevice extends Homey.Device {
   async onInit() {
-    this.tilstand = null;        // raa tilstand: ready | printing | paused | completed
-    this.sisteJobb = null;       // siste kjente filnavn, ogsa etter at jobben er ferdig
-    this.framdrift = null;       // prosent, brukt av progress_passed
+    this.tilstand = null;        // raw state: ready | printing | paused | completed
+    this.sisteJobb = null;       // last known file name, also after the job is finished
+    this.framdrift = null;       // percent, used by progress_passed
     this.feilPaaRad = 0;
     this.meldtUte = false;
     this.eta = new EtaEstimator();
@@ -33,11 +33,11 @@ class AdventurerDevice extends Homey.Device {
 
     await this.settOppKamera();
 
-    this.log(`Adventurer paa ${this.getSetting('host')} startet`);
+    this.log(`Adventurer at ${this.getSetting('host')} started`);
     this.plan(1000);
   }
 
-  /** Capabilities lagt til i senere versjoner mangler paa enheter som alt er paret. */
+  /** Capabilities added in later versions are missing on devices that are already paired. */
   async migrerCapabilities() {
     const skalHa = [
       'printer_state', 'print_progress', 'print_layer', 'print_remaining', 'print_job',
@@ -66,9 +66,9 @@ class AdventurerDevice extends Homey.Device {
   }
 
   /**
-   * Verdiene tas fra newSettings og ikke fra getSetting: innstillingene er
-   * ikke lagret enda naar denne kjorer, saa getSetting ville gitt oss den
-   * gamle adressen og bygd en klient mot maskina brukeren nettopp forlot.
+   * The values are taken from newSettings and not from getSetting: the settings
+   * have not been saved yet when this runs, so getSetting would give us the old
+   * address and build a client against the machine the user just left.
    */
   async onSettings({ newSettings, changedKeys }) {
     if (changedKeys.includes('host') || changedKeys.includes('port')) {
@@ -85,17 +85,17 @@ class AdventurerDevice extends Homey.Device {
       this.plan(1000);
     }
     if (changedKeys.includes('camera_enabled') && newSettings.camera_enabled) {
-      // settOppKamera leser innstillingen selv, saa den maa vente til den
-      // er lagret.
-      this.homey.setTimeout(() => this.settOppKamera().catch((e) => this.error('kamera:', e.message)), 1500);
+      // settOppKamera reads the setting itself, so it has to wait until it
+      // has been saved.
+      this.homey.setTimeout(() => this.settOppKamera().catch((e) => this.error('camera:', e.message)), 1500);
     }
   }
 
-  // -------------------------------------------------------------- avlesning
+  // -------------------------------------------------------------- reading
 
   plan(om) {
     if (this.poll) this.homey.clearTimeout(this.poll);
-    this.poll = this.homey.setTimeout(() => this.lesAv().catch((e) => this.error('avlesning:', e.message)), om);
+    this.poll = this.homey.setTimeout(() => this.lesAv().catch((e) => this.error('reading:', e.message)), om);
   }
 
   nesteIntervall() {
@@ -121,10 +121,10 @@ class AdventurerDevice extends Homey.Device {
         await this.setUnavailable(this.homey.__('error.unreachable')).catch(() => {});
         this.homey.app.trigger.unreachable.trigger(this, {}, {}).catch((f) => this.error('trigger:', f.message));
       }
-      this.log(`avlesning feilet (${this.feilPaaRad}): ${e.message}`);
+      this.log(`reading failed (${this.feilPaaRad}): ${e.message}`);
     } finally {
-      // Skriveren slipper forbindelsen mellom rundene, slik at FlashPrint
-      // og mobilappen kan komme til.
+      // The printer drops the connection between rounds, so that FlashPrint
+      // and the mobile app can get in.
       this.klient.disconnect();
       this.plan(this.nesteIntervall());
     }
@@ -134,7 +134,7 @@ class AdventurerDevice extends Homey.Device {
     const forrigeTilstand = this.tilstand;
     const forrigeFramdrift = this.framdrift;
 
-    // --- temperaturer -------------------------------------------------
+    // --- temperatures -------------------------------------------------
     if (temps.nozzle) {
       await this.sett('measure_temperature.nozzle', temps.nozzle.current);
       await this.sett('target_temperature.nozzle', temps.nozzle.target);
@@ -144,18 +144,18 @@ class AdventurerDevice extends Homey.Device {
       await this.sett('target_temperature.bed', temps.bed.target);
     }
 
-    // --- lys ----------------------------------------------------------
+    // --- light --------------------------------------------------------
     if (status.led !== null) await this.sett('chamber_light', status.led);
 
-    // --- jobb ---------------------------------------------------------
-    // Navnet huskes: skriveren tommer CurrentFile i det jobben er ferdig,
-    // og da ville ferdig-varselet kommet uten a si hva som ble ferdig.
+    // --- job ----------------------------------------------------------
+    // The name is remembered: the printer clears CurrentFile when the job finishes,
+    // and then the finished notification would not say what had finished.
     const jobb = filnavn(status.currentFile);
     const skriver = state === 'printing' || state === 'paused';
     if (skriver && jobb) this.sisteJobb = jobb;
     await this.sett('print_job', skriver && jobb ? jobb : '—');
 
-    // --- framdrift ----------------------------------------------------
+    // --- progress -----------------------------------------------------
     if (skriver && progress.percent !== null) {
       this.framdrift = progress.percent;
       await this.sett('print_progress', progress.percent);
@@ -163,7 +163,7 @@ class AdventurerDevice extends Homey.Device {
         'print_layer',
         progress.layerTotal ? `${progress.layer} / ${progress.layerTotal}` : String(progress.layer ?? '—'),
       );
-      // Estimatet fryses i pause - klokka gar, men jobben star stille.
+      // The estimate is frozen during a pause: the clock runs, but the job stands still.
       const igjen = state === 'printing' ? this.eta.update(progress.percent) : this.getCapabilityValue('print_remaining');
       await this.sett('print_remaining', igjen);
     } else {
@@ -173,7 +173,7 @@ class AdventurerDevice extends Homey.Device {
       await this.sett('print_remaining', null);
     }
 
-    // --- tilstand -----------------------------------------------------
+    // --- state --------------------------------------------------------
     this.tilstand = state;
     await this.sett('printer_state', this.tilstandTekst(state));
 
@@ -181,7 +181,7 @@ class AdventurerDevice extends Homey.Device {
       await this.paaTilstandsskifte(forrigeTilstand, state, jobb);
     }
     if (forrigeTilstand === null && state === 'printing') {
-      // Appen startet midt i en utskrift; da er ikke dette en ny jobb.
+      // The app started in the middle of a print, so this is not a new job.
       this.eta.reset();
     }
 
@@ -205,8 +205,8 @@ class AdventurerDevice extends Homey.Device {
     if (til === 'paused') {
       app.trigger.paused.trigger(this, { job: navn }, {}).catch((e) => this.error('trigger:', e.message));
     }
-    // Ferdig-varselet skal ogsa komme naar skriveren gar rett fra utskrift
-    // til klar, noe den gjor hvis panelet kvitterer ut jobben med en gang.
+    // The finished notification should also arrive when the printer goes straight
+    // from printing to ready, which it does if the panel acknowledges the job at once.
     if ((til === 'completed' || til === 'ready') && (fra === 'printing' || fra === 'paused')) {
       const bilde = await this.lagSnapshot().catch(() => null);
       app.trigger.finished
@@ -220,7 +220,7 @@ class AdventurerDevice extends Homey.Device {
     return kjent.includes(state) ? this.homey.__(`state.${state}`) : (state || this.homey.__('state.unknown'));
   }
 
-  /** setCapabilityValue som ikke velter avlesningen naar en verdi mangler. */
+  /** setCapabilityValue that does not upset the reading when a value is missing. */
   async sett(capability, verdi) {
     if (verdi === undefined) return;
     if (!this.hasCapability(capability)) return;
@@ -228,7 +228,7 @@ class AdventurerDevice extends Homey.Device {
     await this.setCapabilityValue(capability, verdi).catch((e) => this.error(`${capability}:`, e.message));
   }
 
-  // ---------------------------------------------------------------- kamera
+  // ---------------------------------------------------------------- camera
 
   kameraValg() {
     return {
@@ -238,10 +238,10 @@ class AdventurerDevice extends Homey.Device {
   }
 
   /**
-   * SDK-en har ingen removeCameraImage, saa bildet kan ikke tas bort igjen
-   * naar det forst er registrert. Vi registrerer det derfor bare naar
-   * kameraet er slatt paa, og lar strommen si fra hvis det slas av etterpa -
-   * feltet blir staaende til appen starter neste gang.
+   * The SDK has no removeCameraImage, so the image cannot be taken away again
+   * once it has been registered. We therefore only register it when the camera
+   * is turned on, and let the stream report it if it is turned off afterwards:
+   * the tile stays until the next time the app starts.
    */
   async settOppKamera() {
     if (this.kamera) return;
@@ -257,7 +257,7 @@ class AdventurerDevice extends Homey.Device {
     await this.setCameraImage('stream', this.homey.__('camera.title'), this.kamera);
   }
 
-  /** Et ferskt enkeltbilde som egen brikke, til varsler og flowkort. */
+  /** A fresh single frame as its own image token, for notifications and flow cards. */
   async lagSnapshot() {
     if (this.getSetting('camera_enabled') === false) return null;
     const data = await grabFrame(this.kameraValg());
@@ -269,7 +269,7 @@ class AdventurerDevice extends Homey.Device {
     return bilde;
   }
 
-  // --------------------------------------------------------------- styring
+  // --------------------------------------------------------------- control
 
   async settLys(paa) {
     await this.klient.setLight(Boolean(paa));

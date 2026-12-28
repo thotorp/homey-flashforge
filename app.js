@@ -4,8 +4,8 @@ const Homey = require('homey');
 
 class FlashforgeApp extends Homey.App {
   async onInit() {
-    // Kortene hentes en gang og deles, slik at enhetene slipper a kjenne
-    // kortnavnene spredt utover.
+    // The cards are fetched once and shared, so the devices do not need the
+    // card names scattered around.
     this.trigger = {
       started: this.homey.flow.getDeviceTriggerCard('print_started'),
       finished: this.homey.flow.getDeviceTriggerCard('print_finished'),
@@ -15,8 +15,8 @@ class FlashforgeApp extends Homey.App {
       unreachable: this.homey.flow.getDeviceTriggerCard('printer_unreachable'),
     };
 
-    // Framdriften hopper flere prosent om gangen, saa kortet ma sjekke om
-    // grensa ble passert i spranget - ikke om den ble truffet paa.
+    // Progress jumps several percent at a time, so the card must check whether
+    // the threshold was crossed by the jump, not whether it was hit exactly.
     this.trigger.progress.registerRunListener(async (args, state) => (
       state.fra < args.percent && state.til >= args.percent
     ));
@@ -61,19 +61,19 @@ class FlashforgeApp extends Homey.App {
         return { snapshot: bilde };
       });
 
-    // Ferdig-varselet skal komme selv om kameraet er avslatt eller opptatt.
-    // Et tomt bilde er finere enn et kort som ikke kjorer.
+    // The finished notification should arrive even if the camera is off or busy.
+    // An empty image is nicer than a card that does not run.
     this.tomtBilde = await this.homey.images.createImage();
     this.tomtBilde.setStream(async (stream) => {
       stream.write(TOM_PNG);
       stream.end();
     });
 
-    this.log('Flashforge Adventurer startet');
+    this.log('Flashforge Adventurer started');
   }
 }
 
-// 1x1 gjennomsiktig PNG.
+// 1x1 transparent PNG.
 const TOM_PNG = Buffer.from(
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==',
   'base64',

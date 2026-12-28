@@ -7,29 +7,29 @@ const { discover } = require('../../lib/discover');
 
 class AdventurerDriver extends Homey.Driver {
   async onInit() {
-    this.log('Flashforge Adventurer-driveren startet');
+    this.log('Flashforge Adventurer driver started');
   }
 
   /**
-   * Egen paringsvisning framfor list_devices-malen: malen lar seg ikke drive
-   * fra en egen visning, og vi trenger en egen visning for a kunne tilby
-   * manuell IP naar oppdagelsen ikke finner skriveren. Visningen oppretter
-   * derfor enheten selv med Homey.createDevice.
+   * A custom pairing view instead of the list_devices template: the template cannot
+   * be driven from a custom view, and we need a custom view to be able to offer
+   * a manual IP when discovery does not find the printer. The view therefore
+   * creates the device itself with Homey.createDevice.
    */
   async onPair(session) {
     session.setHandler('discover', async () => {
       let egenIp = null;
       try {
-        // getLocalAddress gir "192.168.1.10:80"; vi trenger bare adressen,
-        // og bare for a vite hvilket subnett vi skal lete i.
+        // getLocalAddress returns "192.168.1.10:80"; we only need the address,
+        // and only to know which subnet to search.
         const adr = await this.homey.cloud.getLocalAddress();
         egenIp = String(adr).split(':')[0];
       } catch (e) {
-        this.error('Fant ikke Homeys egen adresse:', e.message);
+        this.error('Could not find Homey\'s own address:', e.message);
       }
 
       const funn = await discover({ localAddress: egenIp, timeout: 3000 });
-      this.log(`Oppdagelse fant ${funn.length} skriver(e)`);
+      this.log(`Discovery found ${funn.length} printer(s)`);
 
       const alleredeLagt = new Set(this.getDevices().map((d) => d.getSetting('host')));
       const resultat = [];
@@ -47,8 +47,8 @@ class AdventurerDriver extends Homey.Driver {
       return resultat;
     });
 
-    // Manuell adresse: samme sjekk som for et funn, saa brukeren far vite om
-    // det er feil adresse eller en skriver som ikke snakker dette spraket.
+    // Manual address: the same check as for a discovery hit, so the user learns
+    // whether it is the wrong address or a printer that does not speak this language.
     session.setHandler('check', async (input) => {
       const host = String(input?.host || '').trim();
       if (!host) throw new Error(this.homey.__('pair.missing_host'));
@@ -61,8 +61,8 @@ class AdventurerDriver extends Homey.Driver {
       if (!host) throw new Error(this.homey.__('pair.missing_host'));
       const detaljer = await this.hentDetaljer(host);
 
-      // Serienummeret folger skriveren, ikke adressen, saa enheten overlever
-      // at IP-en endrer seg. Uten serienummer faller vi tilbake til adressen.
+      // The serial number follows the printer, not the address, so the device survives
+      // the IP changing. Without a serial number we fall back to the address.
       const id = detaljer.serial || detaljer.mac || host;
 
       return {
@@ -84,7 +84,7 @@ class AdventurerDriver extends Homey.Driver {
     });
   }
 
-  /** Sporr en adresse om hvem den er. Kaster med en forklarende tekst. */
+  /** Asks an address who it is. Throws with an explanatory message. */
   async hentDetaljer(host) {
     const klient = new FlashforgeClient({ host, port: DEFAULT_PORT, timeout: 5000 });
     try {

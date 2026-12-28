@@ -5,14 +5,14 @@ const assert = require('node:assert');
 const net = require('node:net');
 const { FlashforgeClient } = require('../lib/flashforge-client');
 
-// En falsk Adventurer 4 som spiller av de ordrette svarene fra en ekte
-// skriver med firmware v2.3.3, inkludert saerhetene: fillista kommer som en
-// binaerblokk etter "ok", og skriveren tar bare en klient om gangen.
+// A fake Adventurer 4 that plays back the verbatim replies from a real printer
+// with firmware v2.3.3, including the quirks: the file list arrives as a binary
+// block after "ok", and the printer only accepts one client at a time.
 
 const SVAR = {
   M115: 'CMD M115 Received.\r\nMachine Type: Flashforge Adventurer 4\r\n'
-    + 'Machine Name: Adventurer4\r\nFirmware: v2.3.3\r\nSN: SNADVB9100874\r\n'
-    + 'X: 220 Y: 200 Z: 250\r\nTool Count: 1\r\nMac Address:88:A9:A7:95:28:30\r\n \r\nok\r\n',
+    + 'Machine Name: Adventurer4\r\nFirmware: v2.3.3\r\nSN: SNADVA1234567\r\n'
+    + 'X: 220 Y: 200 Z: 250\r\nTool Count: 1\r\nMac Address:88:A9:A7:00:00:01\r\n \r\nok\r\n',
   M119: 'CMD M119 Received.\r\nEndstop: X-max:0 Y-max:0 Z-max:1\r\n'
     + 'MachineStatus: BUILDING_FROM_SD\r\nMoveMode: MOVING\r\nStatus: S:1 L:0 J:0 F:0\r\n'
     + 'LED: 1\r\nCurrentFile: Krokskjuler.gx\r\nok\r\n',
@@ -46,9 +46,9 @@ function fillisteSvar(navn) {
 /**
  * @param {object} [opt]
  * @param {string[]} [opt.filer]
- * @param {boolean} [opt.nekterKontroll]  svarer paa M601 som om noen andre styrer
- * @param {boolean} [opt.stum]            svarer ikke i det hele tatt
- * @param {boolean} [opt.legger_pa]       lukker forbindelsen uten a svare
+ * @param {boolean} [opt.nekterKontroll]  replies to M601 as if someone else is in control
+ * @param {boolean} [opt.stum]            does not reply at all
+ * @param {boolean} [opt.legger_pa]       closes the connection without replying
  */
 function startFalskSkriver(opt = {}) {
   const mottatt = [];
@@ -61,7 +61,7 @@ function startFalskSkriver(opt = {}) {
         if (opt.stum) return;
 
         if (cmd === 'M661') {
-          // Skriveren sender blokka i to biter; klienten ma tale a sy sammen.
+          // The printer sends the block in two pieces; the client must be able to stitch them together.
           const hel = fillisteSvar(opt.filer || ['/data/en.gx', '/data/to.gx']);
           sock.write(hel.subarray(0, 30));
           setTimeout(() => sock.write(hel.subarray(30)), 20);
@@ -82,21 +82,21 @@ function startFalskSkriver(opt = {}) {
   });
 }
 
-test('leser info uten a be om kontroll', async () => {
+test('reads info without asking for control', async () => {
   const { server, port, mottatt } = await startFalskSkriver();
   const k = new FlashforgeClient({ host: '127.0.0.1', port });
   try {
     const info = await k.getInfo();
     assert.strictEqual(info.type, 'Flashforge Adventurer 4');
-    // Det viktigste i hele appen: avlesning skal ikke stenge ute FlashPrint.
-    assert.ok(!mottatt.some((m) => m.startsWith('M601')), `sendte ${mottatt}`);
+    // The most important thing in the whole app: reading must not lock out FlashPrint.
+    assert.ok(!mottatt.some((m) => m.startsWith('M601')), `sent ${mottatt}`);
   } finally {
     k.disconnect();
     server.close();
   }
 });
 
-test('poll henter status, temperatur og framdrift i en runde', async () => {
+test('poll fetches status, temperature and progress in one round', async () => {
   const { server, port } = await startFalskSkriver();
   const k = new FlashforgeClient({ host: '127.0.0.1', port });
   try {
@@ -111,7 +111,7 @@ test('poll henter status, temperatur og framdrift i en runde', async () => {
   }
 });
 
-test('leser fillista selv om blokka kommer i biter', async () => {
+test('reads the file list even when the block arrives in pieces', async () => {
   const filer = ['/data/Krokskjuler.gx', '/data/Façade_V1.gx', '/data/20mm_Box.gx'];
   const { server, port } = await startFalskSkriver({ filer });
   const k = new FlashforgeClient({ host: '127.0.0.1', port });
@@ -123,7 +123,7 @@ test('leser fillista selv om blokka kommer i biter', async () => {
   }
 });
 
-test('tar kontroll for en endring og slipper den igjen', async () => {
+test('takes control for a change and releases it again', async () => {
   const { server, port, mottatt } = await startFalskSkriver();
   const k = new FlashforgeClient({ host: '127.0.0.1', port });
   try {
@@ -135,35 +135,35 @@ test('tar kontroll for en endring og slipper den igjen', async () => {
   }
 });
 
-test('slipper kontrollen ogsa naar kommandoen feiler', async () => {
+test('releases control also when the command fails', async () => {
   const { server, port, mottatt } = await startFalskSkriver();
   const k = new FlashforgeClient({ host: '127.0.0.1', port });
   try {
-    await k.medKontroll(async () => { throw new Error('noe gikk galt'); }).catch(() => {});
-    assert.ok(mottatt.includes('M602'), `sendte ${mottatt}`);
+    await k.medKontroll(async () => { throw new Error('something went wrong'); }).catch(() => {});
+    assert.ok(mottatt.includes('M602'), `sent ${mottatt}`);
   } finally {
     k.disconnect();
     server.close();
   }
 });
 
-test('sier fra naar et annet program styrer skriveren', async () => {
+test('reports when another program controls the printer', async () => {
   const { server, port } = await startFalskSkriver({ nekterKontroll: true });
   const k = new FlashforgeClient({ host: '127.0.0.1', port });
   try {
-    await assert.rejects(() => k.pause(), /kontroll/i);
+    await assert.rejects(() => k.pause(), /control/i);
   } finally {
     k.disconnect();
     server.close();
   }
 });
 
-test('kommandoer blandes ikke naar de sendes samtidig', async () => {
+test('commands are not mixed up when sent at the same time', async () => {
   const { server, port } = await startFalskSkriver();
   const k = new FlashforgeClient({ host: '127.0.0.1', port });
   try {
     const [info, status, temps] = await Promise.all([k.getInfo(), k.getStatus(), k.getTemperatures()]);
-    assert.strictEqual(info.serial, 'SNADVB9100874');
+    assert.strictEqual(info.serial, 'SNADVA1234567');
     assert.strictEqual(status.machineStatus, 'BUILDING_FROM_SD');
     assert.strictEqual(temps.bed.target, 60);
   } finally {
@@ -172,7 +172,7 @@ test('kommandoer blandes ikke naar de sendes samtidig', async () => {
   }
 });
 
-test('gir opp med en forstaelig feil naar skriveren tier', async () => {
+test('gives up with an understandable error when the printer is silent', async () => {
   const { server, port } = await startFalskSkriver({ stum: true });
   const k = new FlashforgeClient({ host: '127.0.0.1', port, timeout: 300 });
   try {
@@ -183,29 +183,29 @@ test('gir opp med en forstaelig feil naar skriveren tier', async () => {
   }
 });
 
-test('sier at forbindelsen rok, ikke at den gikk ut paa tid', async () => {
-  // Skriveren legger paa naar et annet program tar kontrollen. Da skal
-  // feilen si nettopp det - ikke vente ut hele tidsavbruddet og lyve.
+test('says the connection broke, not that it timed out', async () => {
+  // The printer hangs up when another program takes control. The error should
+  // then say exactly that, not wait out the whole timeout and lie.
   const { server, port } = await startFalskSkriver({ legger_pa: true });
   const k = new FlashforgeClient({ host: '127.0.0.1', port, timeout: 5000 });
   const start = Date.now();
   try {
     await assert.rejects(() => k.getStatus(), (e) => e.code === 'ECLOSED' || e.code === 'ESOCKET');
-    assert.ok(Date.now() - start < 2000, `brukte ${Date.now() - start} ms - ventet ut tidsavbruddet`);
+    assert.ok(Date.now() - start < 2000, `took ${Date.now() - start} ms - waited out the timeout`);
   } finally {
     k.disconnect();
     server.close();
   }
 });
 
-test('koen overlever at en kommando feilet', async () => {
+test('the queue survives a failed command', async () => {
   const { server, port } = await startFalskSkriver({ stum: true });
   const k = new FlashforgeClient({ host: '127.0.0.1', port, timeout: 300 });
   await k.getStatus().catch(() => {});
   server.close();
   k.disconnect();
 
-  // Ny skriver pa ny port: klienten skal ikke sitte fast i den forrige feilen.
+  // New printer on a new port: the client must not stay stuck in the previous error.
   const neste = await startFalskSkriver();
   const k2 = new FlashforgeClient({ host: '127.0.0.1', port: neste.port });
   try {

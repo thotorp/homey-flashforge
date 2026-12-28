@@ -6,51 +6,51 @@ const { EtaEstimator } = require('../lib/eta');
 
 const MIN = 60 * 1000;
 
-test('gir ingenting for det finnes en trend', () => {
+test('returns nothing before there is a trend', () => {
   const e = new EtaEstimator();
   assert.strictEqual(e.update(0, 0), null);
   assert.strictEqual(e.update(1, 1 * MIN), null);
 });
 
-test('regner ut gjenstaende tid av jevn framdrift', () => {
+test('computes remaining time from steady progress', () => {
   const e = new EtaEstimator();
-  // 1 prosentpoeng i minuttet: pa 10 % gjenstar det 90 minutter.
+  // 1 percentage point per minute: at 10 % there are 90 minutes left.
   let svar = null;
   for (let m = 0; m <= 10; m++) svar = e.update(m, m * MIN);
   assert.strictEqual(svar, 90);
 });
 
-test('tar ikke med tempoet fra forrige jobb', () => {
+test('does not carry over the pace from the previous job', () => {
   const e = new EtaEstimator();
   for (let m = 0; m <= 10; m++) e.update(m, m * MIN);
-  // Ny jobb: framdriften faller tilbake til null.
+  // New job: the progress drops back to zero.
   assert.strictEqual(e.update(0, 11 * MIN), null);
 });
 
-test('stillstand gir ikke et anslag', () => {
+test('standstill gives no estimate', () => {
   const e = new EtaEstimator();
   let svar = null;
   for (let m = 0; m <= 10; m++) svar = e.update(42, m * MIN);
   assert.strictEqual(svar, null);
 });
 
-test('glemmer malinger som er eldre enn vinduet', () => {
+test('forgets measurements older than the window', () => {
   const e = new EtaEstimator({ vindu: 5 * MIN });
   for (let m = 0; m <= 20; m++) e.update(m, m * MIN);
-  assert.ok(e.punkter.length <= 6, `beholdt ${e.punkter.length} punkter`);
+  assert.ok(e.punkter.length <= 6, `kept ${e.punkter.length} points`);
 });
 
-test('demper et enkelt sprang i framdriften', () => {
+test('dampens a single jump in progress', () => {
   const e = new EtaEstimator();
   let svar = null;
   for (let m = 0; m <= 9; m++) svar = e.update(m, m * MIN);
-  // Skriveren hopper til 30 % i ett steg; anslaget skal folge trenden,
-  // ikke tro at det gjenstar under to minutter.
+  // The printer jumps to 30 % in one step; the estimate should follow the trend,
+  // not believe that there are less than two minutes left.
   svar = e.update(30, 10 * MIN);
-  assert.ok(svar > 10, `fikk ${svar}`);
+  assert.ok(svar > 10, `got ${svar}`);
 });
 
-test('avviser tull som ikke lar seg regne paa', () => {
+test('rejects nonsense that cannot be computed', () => {
   const e = new EtaEstimator();
   assert.strictEqual(e.update(NaN, 0), null);
   assert.strictEqual(e.update(undefined, MIN), null);
