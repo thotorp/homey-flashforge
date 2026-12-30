@@ -4,7 +4,7 @@ const test = require('node:test');
 const assert = require('node:assert');
 const parse = require('../lib/parse');
 
-// The replies below are copied verbatim from an Adventurer 4 with firmware v2.3.3.
+// Example replies in the format an Adventurer 4 with firmware v2.3.3 uses.
 
 const M115 = 'CMD M115 Received.\r\n'
   + 'Machine Type: Flashforge Adventurer 4\r\n'
@@ -80,7 +80,7 @@ test('tilstand does not lose unknown statuses', () => {
 });
 
 test('parseFileList reads the binary file list', () => {
-  const navn = ['/data/20mm_Box.gx', '/data/Façade_V1.gx', '/data/tee.gx'];
+  const navn = ['/data/calibration_cube.gx', '/data/Fenêtre_V2.gx', '/data/clip.gx'];
   const deler = [Buffer.from([0x44, 0xaa, 0xaa, 0x44]), lengde(navn.length)];
   for (const n of navn) {
     const b = Buffer.from(n, 'utf8');

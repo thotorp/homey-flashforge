@@ -323,7 +323,7 @@ class AdventurerDevice extends Homey.Device {
   }
 }
 
-/** "/data/Krokskjuler.gx" -> "Krokskjuler" */
+/** "/data/bracket.gx" -> "bracket" */
 function filnavn(sti) {
   if (!sti) return null;
   const siste = String(sti).split('/').pop();

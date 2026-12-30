@@ -5,8 +5,8 @@ const assert = require('node:assert');
 const net = require('node:net');
 const { FlashforgeClient } = require('../lib/flashforge-client');
 
-// A fake Adventurer 4 that plays back the verbatim replies from a real printer
-// with firmware v2.3.3, including the quirks: the file list arrives as a binary
+// A fake Adventurer 4 that replies in the format of firmware v2.3.3, with
+// example values, including the quirks: the file list arrives as a binary
 // block after "ok", and the printer only accepts one client at a time.
 
 const SVAR = {
@@ -15,7 +15,7 @@ const SVAR = {
     + 'X: 220 Y: 200 Z: 250\r\nTool Count: 1\r\nMac Address:88:A9:A7:00:00:01\r\n \r\nok\r\n',
   M119: 'CMD M119 Received.\r\nEndstop: X-max:0 Y-max:0 Z-max:1\r\n'
     + 'MachineStatus: BUILDING_FROM_SD\r\nMoveMode: MOVING\r\nStatus: S:1 L:0 J:0 F:0\r\n'
-    + 'LED: 1\r\nCurrentFile: Krokskjuler.gx\r\nok\r\n',
+    + 'LED: 1\r\nCurrentFile: bracket.gx\r\nok\r\n',
   M105: 'CMD M105 Received.\r\nT0:214/220 B:58/60\r\nok\r\n',
   M27: 'CMD M27 Received.\r\nSD printing byte 37/100\r\nLayer: 84/312\r\nok\r\n',
   M601: 'CMD M601 Received.\r\nControl Success V2.1.\r\nok\r\n',
@@ -104,7 +104,7 @@ test('poll fetches status, temperature and progress in one round', async () => {
     assert.strictEqual(d.state, 'printing');
     assert.strictEqual(d.temps.nozzle.current, 214);
     assert.strictEqual(d.progress.percent, 37);
-    assert.strictEqual(d.status.currentFile, 'Krokskjuler.gx');
+    assert.strictEqual(d.status.currentFile, 'bracket.gx');
   } finally {
     k.disconnect();
     server.close();
@@ -112,7 +112,7 @@ test('poll fetches status, temperature and progress in one round', async () => {
 });
 
 test('reads the file list even when the block arrives in pieces', async () => {
-  const filer = ['/data/Krokskjuler.gx', '/data/Façade_V1.gx', '/data/20mm_Box.gx'];
+  const filer = ['/data/bracket.gx', '/data/Fenêtre_V2.gx', '/data/calibration_cube.gx'];
   const { server, port } = await startFalskSkriver({ filer });
   const k = new FlashforgeClient({ host: '127.0.0.1', port });
   try {
